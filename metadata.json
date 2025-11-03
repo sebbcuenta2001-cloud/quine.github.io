@@ -1,0 +1,5 @@
+{
+  "name": "Copy of Quiniela Argentina Terminal",
+  "description": "A web application that simulates a betting terminal for the Argentinian Quiniela lottery. It allows users to place bets, generate and print tickets, and view sales and winnings reports.",
+  "requestFramePermissions": []
+}

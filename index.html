@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiniela Argentina Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Arial', sans-serif;
+      }
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Roboto', sans-serif;
+      }
+      /* Custom styles for terminal look - LIGHT THEME */
+      .terminal-screen {
+        background-color: #f3f4f6; /* gray-100 */
+        border: 2px solid #e5e7eb; /* gray-200 */
+        box-shadow: inset 0 0 5px #d1d5db; /* gray-300 */
+        color: #1f2937; /* gray-800 */
+        padding: 0.5rem;
+        border-radius: 0.375rem;
+      }
+      .terminal-input {
+        background-color: #fff;
+        border: 1px solid #d1d5db; /* gray-300 */
+        color: #111827; /* gray-900 */
+      }
+      .terminal-input-active {
+        border-color: #3b82f6; /* blue-500 */
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+      }
+
+      .terminal-button {
+          box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+          transition: all 0.15s ease-in-out;
+      }
+      .terminal-button:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+      }
+      .terminal-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .lottery-selector-btn {
+        transition: all 0.15s ease-in-out;
+        border: 2px solid #d1d5db; /* gray-300 */
+        background-color: #f3f4f6; /* gray-100 */
+        color: #4b5563; /* gray-600 */
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        line-height: 1;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px #d1d5db, 0 5px 8px rgba(0,0,0,0.1); /* gray-300 */
+      }
+      .lottery-selector-btn:active, .lottery-selector-btn.selected {
+        transform: translateY(2px);
+      }
+      .lottery-selector-btn.selected {
+          background-color: #3b82f6; /* blue-500 */
+          color: white;
+          border-color: #2563eb; /* blue-600 */
+          box-shadow: inset 0 2px 3px rgba(0,0,0,0.2), 0 2px #9ca3af; /* gray-400 */
+      }
+      .lottery-selector-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+        background-color: #e5e7eb; /* gray-200 */
+        color: #9ca3af; /* gray-400 */
+        border-color: #d1d5db; /* gray-300 */
+      }
+      .lottery-selector-btn.selected:disabled {
+        background-color: #9ca3af; /* gray-400 */
+        border-color: #9ca3af; /* gray-400 */
+        box-shadow: none;
+      }
+
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem; /* 12px */
+      }
+
+      .keypad-btn {
+        transition: filter 0.1s ease-in-out;
+        border: none;
+        background-color: #e5e7eb; /* gray-200 */
+        color: #111827; /* gray-900 */
+        width: 100%;
+        position: relative;
+        border-radius: 0.75rem; /* Rounded rectangle */
+        font-size: 1.75rem;
+        line-height: 1;
+        font-weight: 500;
+        cursor: pointer;
+        box-shadow: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+        padding: 1rem 0;
+      }
+      .keypad-btn.bajada-btn {
+        font-size: 1.1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .keypad-btn span {
+          position: static;
+          transform: none;
+          width: auto;
+          text-align: center;
+      }
+      .keypad-btn:active {
+        transform: none;
+        filter: brightness(0.9);
+      }
+      .keypad-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .keypad-btn:disabled:active {
+        filter: none;
+      }
+      .keypad-btn.function-btn {
+          background-color: #d1d5db; /* gray-300 */
+      }
+
+      @media print {
+        body * {
+          visibility: hidden;
+        }
+        #printable-ticket, #printable-ticket * {
+          visibility: visible;
+        }
+        #printable-ticket {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          color: black; /* Ensure text is black for printing */
+        }
+      }
+      
+      /* Login Page Styles */
+      .login-page-container {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        font-family: 'Roboto', 'Arial', sans-serif;
+        height: 100vh;
+        background-color: #f6f5f7;
+      }
+
+      .login-page-container h1 {
+        font-weight: 900;
+        margin: 0;
+        font-family: 'Roboto', sans-serif;
+        font-style: normal;
+        color: #333;
+      }
+      
+      .login-page-container .overlay-panel h1 {
+        font-family: 'Roboto', 'Arial', sans-serif;
+        font-style: normal;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      .login-page-container p {
+        font-size: 14px;
+        font-weight: 100;
+        line-height: 20px;
+        letter-spacing: 0.5px;
+        margin: 20px 0 30px;
+      }
+
+      .login-page-container span {
+        font-size: 12px;
+        color: #888;
+      }
+
+      .login-page-container a {
+        color: #333;
+        font-size: 14px;
+        text-decoration: none;
+        margin: 15px 0;
+      }
+
+      .login-page-container button {
+        border-radius: 20px;
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: bold;
+        padding: 12px 45px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: transform 80ms ease-in;
+        cursor: pointer;
+        border: 1px solid;
+      }
+      
+      .login-page-container button.form-btn {
+         background-color: #2563eb;
+         border-color: #2563eb;
+      }
+
+      .login-page-container button:active {
+        transform: scale(0.95);
+      }
+
+      .login-page-container button:focus {
+        outline: none;
+      }
+
+      .login-page-container button.ghost {
+        background-color: transparent;
+        border-color: #FFFFFF;
+      }
+
+      .login-page-container form {
+        background-color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 0 50px;
+        height: 100%;
+        text-align: center;
+      }
+
+      .login-page-container input {
+        background-color: #f1f1f1;
+        border: none;
+        padding: 12px 15px;
+        margin: 8px 0;
+        width: 100%;
+        border-radius: 5px;
+      }
+
+      .login-page-container .container {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+        position: relative;
+        overflow: hidden;
+        width: 850px;
+        max-width: 100%;
+        min-height: 520px;
+      }
+
+      .login-page-container .form-container {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        transition: all 0.6s ease-in-out;
+      }
+
+      .login-page-container .sign-in-container {
+        left: 0;
+        width: 50%;
+        z-index: 2;
+      }
+
+      .login-page-container .container.right-panel-active .sign-in-container {
+        transform: translateX(100%);
+      }
+
+      .login-page-container .sign-up-container {
+        left: 0;
+        width: 50%;
+        opacity: 0;
+        z-index: 1;
+      }
+
+      .login-page-container .container.right-panel-active .sign-up-container {
+        transform: translateX(100%);
+        opacity: 1;
+        z-index: 5;
+        animation: show 0.6s;
+      }
+
+      @keyframes show {
+        0%, 49.99% {
+          opacity: 0;
+          z-index: 1;
+        }
+        50%, 100% {
+          opacity: 1;
+          z-index: 5;
+        }
+      }
+
+      .login-page-container .overlay-container {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 50%;
+        height: 100%;
+        overflow: hidden;
+        transition: transform 0.6s ease-in-out;
+        z-index: 100;
+      }
+
+      .login-page-container .container.right-panel-active .overlay-container{
+        transform: translateX(-100%);
+      }
+
+      .login-page-container .overlay {
+        background: #3b82f6;
+        background: linear-gradient(to right, #1d4ed8, #3b82f6);
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: 0 0;
+        color: #FFFFFF;
+        position: relative;
+        left: -100%;
+        height: 100%;
+        width: 200%;
+        transform: translateX(0);
+        transition: transform 0.6s ease-in-out;
+      }
+
+      .login-page-container .container.right-panel-active .overlay {
+        transform: translateX(50%);
+      }
+
+      .login-page-container .overlay-panel {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 0 40px;
+        text-align: center;
+        top: 0;
+        height: 100%;
+        width: 50%;
+        transform: translateX(0);
+        transition: transform 0.6s ease-in-out;
+      }
+
+      .login-page-container .overlay-left {
+        transform: translateX(-20%);
+      }
+
+      .login-page-container .container.right-panel-active .overlay-left {
+        transform: translateX(0);
+      }
+
+      .login-page-container .overlay-right {
+        right: 0;
+        transform: translateX(0);
+      }
+
+      .login-page-container .container.right-panel-active .overlay-right {
+        transform: translateX(20%);
+      }
+
+      .login-page-container .error-message {
+          color: red;
+          font-size: 12px;
+          height: 15px;
+          margin-top: 10px;
+      }
+      .login-page-container .success-message {
+          color: green;
+          font-size: 12px;
+          height: 15px;
+          margin-top: 10px;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+    "firebase/analytics": "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js",
+    "firebase/": "https://aistudiocdn.com/firebase@^12.5.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-gray-100 text-gray-800">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
